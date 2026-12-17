@@ -81,33 +81,30 @@ all600:All-HGEN2
         
 all600:IDuniqueness a  sh:NodeShape ;
         sh:property     all600:All-GENC1;
-        sh:targetSubjectsOf rdf:type .
+        sh:target [
+              a sh:SPARQLTarget ;
+              sh:prefixes cim: ;
+              sh:select """
+                SELECT ?this
+                WHERE {
+                  ?this rdf:type ?o.
+                  FILTER(?o!=cim:Equipment).
+                }
+                GROUP BY ?this
+                HAVING(COUNT(?o)>1)
+                """ ;
+        ] .
 
 all600:All-GENC1
         a               sh:PropertyShape ;
-        sh:sparql       all600:All-GENC1Sparql ;
         sh:path         rdf:type ;
+        sh:maxCount     1 ;
+        sh:message      "Not an unique identifier." ;
         sh:description  "All IdentifiedObject-s shall have a persistent and globally unique identifier (Master Resource Identifier - mRID)." ;
         sh:name         "C:600:ALL:NA:GENC1" ;
         sh:group        all600:All6001Group ;
         sh:order        2 ;  
         sh:severity     sh:Violation .
-        
-all600:All-GENC1Sparql
-    a         sh:SPARQLConstraint ;  
-    sh:message      "Not an unique identifier." ;
-    sh:prefixes cim: ;
-    sh:select """
-      SELECT  $this
-      WHERE {
-        $this rdf:type ?o.
-        FILTER(?o!=cim:Equipment).
-      }
-      GROUP BY $this
-      HAVING(COUNT(?o)>1)
-      """ .
-      
-        
         
 all600:IDuuidCheck a  sh:NodeShape ;
         sh:property     all600:All-GENC5 ;
